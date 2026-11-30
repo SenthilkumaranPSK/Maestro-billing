@@ -370,7 +370,7 @@ export async function generateMmA4InvoicePDF(
       ay -= 11;
     }
 
-    text(`GST NO: ${companyGstin}`, left + 5, ay, { size: 8, font: regular });
+    text(`GST IN : ${companyGstin}`, left + 5, ay, { size: 8, font: regular });
 
     // Right: Sales Point (Exact layout matching customer requirement)
     let say = topY - 11;
@@ -436,7 +436,7 @@ export async function generateMmA4InvoicePDF(
       text(`Contact : ${customerPhone}`, left + 5, ay, { size: 7.5, font: regular });
       ay -= 9.5;
     }
-    text(`GST NO : ${buyerGstin || '—'}`, left + 5, ay, { size: 7.5, font: bold });
+    text(`GST IN : ${buyerGstin || '—'}`, left + 5, ay, { size: 7.5, font: bold });
     ay -= 9.5;
     text(`State Name : ${buyerState.name}, Code : ${buyerState.code}`, left + 5, ay, { size: 7.5, font: regular });
 
@@ -451,7 +451,7 @@ export async function generateMmA4InvoicePDF(
       text(line, left + 5, cay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
       cay -= 9.5;
     }
-    text(`GST NO : ${consigneeGstin || '—'}`, left + 5, cay, { size: 7.5, font: bold });
+    text(`GST IN : ${consigneeGstin || '—'}`, left + 5, cay, { size: 7.5, font: bold });
     cay -= 9.5;
     text(`State Name : ${consigneeState.name}, Code : ${consigneeState.code}`, left + 5, cay, { size: 7.5, font: regular });
     cay -= 9.5;
