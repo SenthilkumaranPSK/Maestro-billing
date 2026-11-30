@@ -169,7 +169,7 @@ export async function generateMmA4InvoicePDF(
   const brandName = mmSettings.mm_brand_name || MM_DEFAULTS.brand_name;
   const tagline = mmSettings.mm_tagline || '- Fully Automated & 100% Hygiene Products';
   const fssaiNo = mmSettings.mm_fssai_no || MM_DEFAULTS.fssai_no;
-  const companyAddress = mmSettings.mm_address || '# 21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS';
+  const companyAddress = mmSettings.mm_address || '21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS\nAmmapet Salem - 636 003';
   const branchOffice = mmSettings.mm_branch_office || '35 - A, Thiyagi Natesan St No 1\nAmmapet, Salem - 636 003.';
   const branchFssai = mmSettings.mm_branch_fssai || '22426582000581';
   const companyGstin = mmSettings.mm_gstin || '33BAKPM3311D1Z9';
@@ -335,7 +335,7 @@ export async function generateMmA4InvoicePDF(
   }
 
   // ── 2. Top Address Band: Marketed By (Left) & Sales Point (Right) ──────────
-  const COMPANY_BAND_H = 72;
+  const COMPANY_BAND_H = 80;
 
   function drawCompanyBand(topY: number): number {
     const bottomY = topY - COMPANY_BAND_H;
@@ -344,36 +344,30 @@ export async function generateMmA4InvoicePDF(
     vline(midX, bottomY, topY);
 
     // Left: Marketed By (Exact layout matching customer requirement)
-    let ay = topY - 11;
+    let ay = topY - 9.5;
     text('Marketed By :', left + 5, ay, { size: 8.5, font: bold });
     ay -= 11.5;
-    text(companyName.toUpperCase(), left + 5, ay, { size: 8.5, font: bold, maxWidth: leftW - 10 });
-    ay -= 11;
+    text(companyName.toUpperCase(), left + 5, ay, { size: 9.5, font: bold, maxWidth: leftW - 10 });
+    ay -= 10.5;
 
-    const rawParts = (companyAddress || '# 21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS')
+    const rawParts = (companyAddress || '21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS\nAmmapet Salem - 636 003')
       .split(/\r?\n/)
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const addrLines: string[] = [];
-    if (rawParts.length > 0) {
-      for (const p of rawParts.slice(0, 2)) {
-        addrLines.push(...wrapText(regular, p, 8, leftW - 10));
-      }
-    }
-    if (addrLines.length === 0) {
-      addrLines.push('# 21-PACHAPATTI', 'KRISHNA NAGAR 8th CROSS');
+    for (const line of rawParts.slice(0, 3)) {
+      text(line, left + 5, ay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
+      ay -= 9.5;
     }
 
-    for (const line of addrLines.slice(0, 2)) {
-      text(line, left + 5, ay, { size: 8, font: regular, maxWidth: leftW - 10 });
-      ay -= 11;
-    }
+    const phoneDisplay = contactPhone || '98653 33393';
+    text(`Mobile : ${phoneDisplay}`, left + 5, ay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
+    ay -= 9.5;
 
-    text(`GST IN : ${companyGstin}`, left + 5, ay, { size: 8, font: regular });
+    text(`GST IN : ${companyGstin}`, left + 5, ay, { size: 7.5, font: bold });
 
     // Right: Sales Point (Exact layout matching customer requirement)
-    let say = topY - 11;
+    let say = topY - 9.5;
     text('Sales Point :', midX + 5, say, { size: 8.5, font: bold });
     say -= 11.5;
 
