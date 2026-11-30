@@ -764,62 +764,57 @@ export async function generateMmA4InvoicePDF(
         sy -= WORDS_EOE_H;
         hline(sy, left, right);
 
-        // ── HSN/SAC Tax Summary Table ──
+        // ── Tax Summary Table (HSN/SAC column removed; Taxable Value expanded to the left) ──
         const isInter = bill.isInterState;
-        const hsnX = left;
-        const taxValX = left + 80;
-        const cgstX = left + 175;
-        const cgstAmtX = cgstX + 45;
-        const sgstX = cgstAmtX + 75;
-        const sgstAmtX = sgstX + 45;
-        const totTaxX = sgstAmtX + 75;
+        const cgstX = left + 125;
+        const cgstAmtX = cgstX + 48;
+        const sgstX = cgstX + 130;
+        const sgstAmtX = sgstX + 48;
+        const totTaxX = sgstX + 130;
 
         const hsnTopY = sy;
         const subHeaderY = sy - 9;
 
         if (isInter) {
-          const igstAmtX = cgstX + 60;
-          text('HSN/SAC', hsnX, sy - 12, { size: 7.5, font: bold, align: 'center', maxWidth: 80 });
-          text('Taxable Value', taxValX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 91 });
-          text('IGST', cgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 240 });
+          const igstAmtX = cgstX + 80;
+          text('Taxable Value', left, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 119 });
+          text('IGST', cgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: totTaxX - cgstX });
           hline(subHeaderY, cgstX, totTaxX);
-          text('Rate', cgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 60 });
-          text('Amount', igstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 176 });
-          text('Total Tax Amount', totTaxX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: right - totTaxX - 4 });
+          text('Rate', cgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 80 });
+          text('Amount', igstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 174 });
+          text('Total Tax Amount', totTaxX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 144 });
         } else {
-          text('HSN/SAC', hsnX, sy - 12, { size: 7.5, font: bold, align: 'center', maxWidth: 80 });
-          text('Taxable Value', taxValX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 91 });
-          text('CGST', cgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 120 });
-          text('SGST/UTGST', sgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 120 });
+          text('Taxable Value', left, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 119 });
+          text('CGST', cgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 130 });
+          text('SGST/UTGST', sgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 130 });
           hline(subHeaderY, cgstX, totTaxX);
-          text('Rate', cgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 45 });
-          text('Amount', cgstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 71 });
-          text('Rate', sgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 45 });
-          text('Amount', sgstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 71 });
-          text('Total Tax Amount', totTaxX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: right - totTaxX - 4 });
+          text('Rate', cgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 48 });
+          text('Amount', cgstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 76 });
+          text('Rate', sgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 48 });
+          text('Amount', sgstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 76 });
+          text('Total Tax Amount', totTaxX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 144 });
         }
 
         sy -= 20;
         hline(sy, left, right);
 
         for (const g of hsnGroups) {
-          text(g.hsnSac || '210690', hsnX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 80 });
-          text(formatAmt2(g.taxableValue), taxValX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 91 });
+          text(formatAmt2(g.taxableValue), left, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 119 });
           if (isInter) {
-            const igstAmtX = cgstX + 60;
-            text(`${g.igstRate}%`, cgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 60 });
-            text(formatAmt2(g.igstAmount), igstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 176 });
-            text(formatAmt2(g.igstAmount), totTaxX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: right - totTaxX - 4 });
+            const igstAmtX = cgstX + 80;
+            text(`${g.igstRate}%`, cgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 80 });
+            text(formatAmt2(g.igstAmount), igstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 174 });
+            text(formatAmt2(g.igstAmount), totTaxX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 144 });
           } else {
-            text(`${g.cgstRate}%`, cgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 45 });
-            text(formatAmt2(g.cgstAmount), cgstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 71 });
-            text(`${g.sgstRate}%`, sgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 45 });
-            text(formatAmt2(g.sgstAmount), sgstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 71 });
+            text(`${g.cgstRate}%`, cgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 48 });
+            text(formatAmt2(g.cgstAmount), cgstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 76 });
+            text(`${g.sgstRate}%`, sgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 48 });
+            text(formatAmt2(g.sgstAmount), sgstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 76 });
             text(formatAmt2(g.cgstAmount + g.sgstAmount), totTaxX, sy - 9.5, {
               size: 7.5,
               font: regular,
               align: 'right',
-              maxWidth: right - totTaxX - 4,
+              maxWidth: 144,
             });
           }
           sy -= 13;
@@ -833,26 +828,25 @@ export async function generateMmA4InvoicePDF(
         const totalIgst = hsnGroups.reduce((s, g) => s + g.igstAmount, 0);
         const totalTax = totalCgst + totalSgst + totalIgst;
 
-        text('Total', hsnX, sy - 10, { size: 8, font: bold, align: 'center', maxWidth: 80 });
-        text(formatAmt2(totalTaxable), taxValX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 91 });
+        text('Total', left + 8, sy - 10, { size: 8, font: bold });
+        text(formatAmt2(totalTaxable), left, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 119 });
 
         if (isInter) {
-          const igstAmtX = cgstX + 60;
-          text(formatAmt2(totalIgst), igstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 176 });
-          text(formatAmt2(totalIgst), totTaxX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: right - totTaxX - 4 });
+          const igstAmtX = cgstX + 80;
+          text(formatAmt2(totalIgst), igstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 174 });
+          text(formatAmt2(totalIgst), totTaxX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 144 });
         } else {
-          text(formatAmt2(totalCgst), cgstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 71 });
-          text(formatAmt2(totalSgst), sgstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 71 });
-          text(formatAmt2(totalTax), totTaxX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: right - totTaxX - 4 });
+          text(formatAmt2(totalCgst), cgstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 76 });
+          text(formatAmt2(totalSgst), sgstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 76 });
+          text(formatAmt2(totalTax), totTaxX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 144 });
         }
 
         sy -= 14;
         hline(sy, left, right);
 
-        vline(taxValX, sy, hsnTopY);
         vline(cgstX, sy, hsnTopY);
         if (isInter) {
-          const igstAmtX = cgstX + 60;
+          const igstAmtX = cgstX + 80;
           vline(igstAmtX, sy, subHeaderY);
         } else {
           vline(cgstAmtX, sy, subHeaderY);
