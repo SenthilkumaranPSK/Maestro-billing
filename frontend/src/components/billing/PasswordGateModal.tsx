@@ -27,7 +27,7 @@ export function PasswordGateModal({ onConfirm, onCancel, title, description }: P
     setError('');
     try {
       const res = await settingsApi.verifyPin(pin);
-      if (res.data?.valid) {
+      if (res.valid || res.data?.valid) {
         onConfirm(pin);
       } else {
         setError('Incorrect Security PIN.');

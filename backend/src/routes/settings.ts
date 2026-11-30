@@ -35,7 +35,7 @@ export async function settingsRoutes(fastify: FastifyInstance) {
     });
     const correctPin = passwordSetting?.value || '1234567890';
     const isValid = Boolean(body?.pin && body.pin.trim() === correctPin);
-    return reply.send({ success: true, valid: isValid });
+    return reply.send({ success: true, data: { valid: isValid }, valid: isValid });
   });
 
   fastify.put('/', { preHandler: requireAppHeader }, async (request, reply) => {

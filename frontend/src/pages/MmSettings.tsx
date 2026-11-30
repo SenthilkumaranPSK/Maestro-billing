@@ -86,7 +86,7 @@ export default function MmSettingsPage() {
     setDisablePinError('');
     try {
       const res = await settingsApi.verifyPin(disablePinInput.trim());
-      if (!res.data?.valid) {
+      if (!res.valid && !res.data?.valid) {
         setDisablePinError('Incorrect Security PIN.');
         setIsVerifyingDisable(false);
         return;
@@ -129,7 +129,7 @@ export default function MmSettingsPage() {
     setPinChangeError('');
     try {
       const verifyRes = await settingsApi.verifyPin(currentPin.trim());
-      if (!verifyRes.data?.valid) {
+      if (!verifyRes.valid && !verifyRes.data?.valid) {
         setPinChangeError('Current Security PIN is incorrect.');
         setIsChangingPin(false);
         return;
