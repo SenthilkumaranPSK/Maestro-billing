@@ -326,7 +326,7 @@ export async function generateMmA4InvoicePDF(
     const rightBlockCenter = 505;
     text(brandName || 'MORU MORU SNACKS', rightBlockCenter, headerTop - 34, { size: 13.5, font: bold, align: 'center' });
     text('The Mastero Food Products', rightBlockCenter, headerTop - 47, { size: 8, font: regular, align: 'center' });
-    text(`( FSSAI: ${fssaiDisplay} )`, rightBlockCenter, headerTop - 59, { size: 7.5, font: regular, align: 'center' });
+    text(`( FSSAI : ${fssaiDisplay} )`, rightBlockCenter, headerTop - 59, { size: 7.5, font: regular, align: 'center' });
 
     const lineY = headerTop - BRAND_HEADER_H;
     // Divider line below header
@@ -397,7 +397,7 @@ export async function generateMmA4InvoicePDF(
       say -= 11;
     }
 
-    text(`FSSAI No: ${branchFssai}`, midX + 5, say, { size: 8, font: regular });
+    text(`FSSAI No : ${branchFssai}`, midX + 5, say, { size: 8, font: regular });
 
     // Horizontal line closing address band
     hline(bottomY, left, right);
