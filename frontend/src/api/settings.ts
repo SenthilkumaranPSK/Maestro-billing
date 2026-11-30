@@ -6,7 +6,11 @@ export const settingsApi = {
     api.get<ApiResponse<Settings>>('/settings').then((r) => r.data.data),
 
   verifyPin: (pin: string) =>
-    api.post<ApiResponse<{ valid: boolean }>>('/settings/verify-pin', { pin }).then((r) => r.data),
+    api.post<any>('/settings/verify-pin', { pin }).then((r) => {
+      const raw = r.data;
+      const valid = Boolean(raw?.data?.valid ?? raw?.valid);
+      return { success: true, valid, data: { valid } };
+    }),
 
   update: (key: string, value: string, group?: string, currentPin?: string) =>
     api
