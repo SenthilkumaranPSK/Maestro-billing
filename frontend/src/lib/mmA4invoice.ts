@@ -169,8 +169,8 @@ export async function generateMmA4InvoicePDF(
   const brandName = mmSettings.mm_brand_name || MM_DEFAULTS.brand_name;
   const tagline = mmSettings.mm_tagline || '- Fully Automated & 100% Hygiene Products';
   const fssaiNo = mmSettings.mm_fssai_no || MM_DEFAULTS.fssai_no;
-  const companyAddress = mmSettings.mm_address || '# 21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS';
-  const branchOffice = mmSettings.mm_branch_office || '35-A, Thiyagi Nataraj St No 1, Ammapet Salem.\nAmmapet, Salem.';
+  const companyAddress = mmSettings.mm_address || '21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS\nAmmapet Salem - 636 003';
+  const branchOffice = mmSettings.mm_branch_office || '35 - A, Thiyagi Natesan St No 1\nAmmapet, Salem - 636 003.';
   const branchFssai = mmSettings.mm_branch_fssai || '22426582000581';
   const companyGstin = mmSettings.mm_gstin || '33BAKPM3311D1Z9';
   const contactPhone = mmSettings.mm_contact || MM_DEFAULTS.contact;
@@ -281,24 +281,22 @@ export async function generateMmA4InvoicePDF(
 
   // ── 1. Top Brand Header (Brand Logo, TAX INVOICE & MORU MORU SNACKS) ───────
   const BRAND_HEADER_H = 76;
+  const MM_TO_PT = 72 / 25.4;
+  const HEADER_GAP_5MM = 5 * MM_TO_PT; // Exactly 0.5 cm / 5 mm = 14.1732 pt
 
   function drawBrandHeader(copyTitleText?: string): number {
     const headerTop = PAGE_H - 14; // Tight top margin (14pt)
+    const lineY = headerTop - BRAND_HEADER_H;
     const fssaiDisplay = fssaiNo || '22426581000542';
+    const bottomLineY = lineY + HEADER_GAP_5MM;
 
-    // 1. Left Side: Brand Logo & Sub-tagline (matching customer sent it.jpeg)
+    // 1. Left Side: Brand Logo (drawH=40 matches MORU font size) & Tagline
     if (logoImage) {
-      const maxLogoW = 125;
-      const maxLogoH = 52;
       const aspect = logoImage.width / logoImage.height;
-      let drawW = maxLogoW;
-      let drawH = drawW / aspect;
-      if (drawH > maxLogoH) {
-        drawH = maxLogoH;
-        drawW = drawH * aspect;
-      }
-      const logoX = left + 32;
-      const logoY = headerTop - 10 - drawH;
+      const drawH = 40;
+      const drawW = drawH * aspect;
+      const logoX = left + 30;
+      const logoY = bottomLineY + 9;
       page.drawImage(logoImage, {
         x: logoX,
         y: logoY,
@@ -307,35 +305,34 @@ export async function generateMmA4InvoicePDF(
       });
 
       // Tagline directly beneath the logo on the left
-      text('~ Fully Automated & 100 % Hygiene Products ~', logoX + drawW / 2, logoY - 8.5, {
+      text('~ Fully Automated & 100 % Hygiene Products ~', logoX + drawW / 2, bottomLineY, {
         size: 6.5,
         font: regular,
         align: 'center',
       });
     }
 
-    // 2. Center: "TAX INVOICE" (Vertically aligned matching customer sent it.jpeg)
+    // 2. Center: TAX INVOICE
     if (copyTitleText) {
-      text('TAX INVOICE', left, headerTop - 38, { size: 16, font: bold, align: 'center', maxWidth: contentW });
-      text(`( ${copyTitleText} )`, left, headerTop - 50, { size: 8, font: bold, align: 'center', maxWidth: contentW });
+      text('TAX INVOICE', left, bottomLineY + 12, { size: 16, font: bold, align: 'center', maxWidth: contentW });
+      text(`( ${copyTitleText} )`, left, bottomLineY, { size: 8, font: bold, align: 'center', maxWidth: contentW });
     } else {
-      text('TAX INVOICE', left, headerTop - 44, { size: 16, font: bold, align: 'center', maxWidth: contentW });
+      text('TAX INVOICE', left, bottomLineY + 6, { size: 16, font: bold, align: 'center', maxWidth: contentW });
     }
 
-    // 3. Right Side: MORU MORU SNACKS paragraph (Shifted right to 505pt, exactly matching customer sent it.jpeg)
-    const rightBlockCenter = 505;
-    text(brandName || 'MORU MORU SNACKS', rightBlockCenter, headerTop - 34, { size: 13.5, font: bold, align: 'center' });
-    text('The Mastero Food Products', rightBlockCenter, headerTop - 47, { size: 8, font: regular, align: 'center' });
-    text(`( FSSAI: ${fssaiDisplay} )`, rightBlockCenter, headerTop - 59, { size: 7.5, font: regular, align: 'center' });
+    // 3. Right Side: MORU MORU SNACKS branding
+    const rightBlockCenter = 492;
+    text(brandName || 'MORU MORU SNACKS', rightBlockCenter, bottomLineY + 22, { size: 13.5, font: bold, align: 'center' });
+    text('The Mastero Food Products', rightBlockCenter, bottomLineY + 11, { size: 8, font: regular, align: 'center' });
+    text(`( FSSAI : ${fssaiDisplay} )`, rightBlockCenter, bottomLineY, { size: 7.5, font: regular, align: 'center' });
 
-    const lineY = headerTop - BRAND_HEADER_H;
     // Divider line below header
     hline(lineY, left, right);
     return lineY;
   }
 
   // ── 2. Top Address Band: Marketed By (Left) & Sales Point (Right) ──────────
-  const COMPANY_BAND_H = 72;
+  const COMPANY_BAND_H = 80;
 
   function drawCompanyBand(topY: number): number {
     const bottomY = topY - COMPANY_BAND_H;
@@ -344,52 +341,46 @@ export async function generateMmA4InvoicePDF(
     vline(midX, bottomY, topY);
 
     // Left: Marketed By (Exact layout matching customer requirement)
-    let ay = topY - 11;
+    let ay = topY - 9.5;
     text('Marketed By :', left + 5, ay, { size: 8.5, font: bold });
     ay -= 11.5;
-    text(companyName.toUpperCase(), left + 5, ay, { size: 8.5, font: bold, maxWidth: leftW - 10 });
-    ay -= 11;
+    text(companyName.toUpperCase(), left + 5, ay, { size: 9.5, font: bold, maxWidth: leftW - 10 });
+    ay -= 10.5;
 
-    const rawParts = (companyAddress || '# 21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS')
+    const rawParts = (companyAddress || '21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS\nAmmapet Salem - 636 003')
       .split(/\r?\n/)
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const addrLines: string[] = [];
-    if (rawParts.length > 0) {
-      for (const p of rawParts.slice(0, 2)) {
-        addrLines.push(...wrapText(regular, p, 8, leftW - 10));
-      }
-    }
-    if (addrLines.length === 0) {
-      addrLines.push('# 21-PACHAPATTI', 'KRISHNA NAGAR 8th CROSS');
+    for (const line of rawParts.slice(0, 3)) {
+      text(line, left + 5, ay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
+      ay -= 9.5;
     }
 
-    for (const line of addrLines.slice(0, 2)) {
-      text(line, left + 5, ay, { size: 8, font: regular, maxWidth: leftW - 10 });
-      ay -= 11;
-    }
+    const phoneDisplay = contactPhone || '98653 33393';
+    text(`Mobile : ${phoneDisplay}`, left + 5, ay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
+    ay -= 9.5;
 
-    text(`GST NO: ${companyGstin}`, left + 5, ay, { size: 8, font: regular });
+    text(`GST IN : ${companyGstin}`, left + 5, ay, { size: 7.5, font: bold });
 
     // Right: Sales Point (Exact layout matching customer requirement)
-    let say = topY - 11;
+    let say = topY - 9.5;
     text('Sales Point :', midX + 5, say, { size: 8.5, font: bold });
     say -= 11.5;
 
-    const rawBranchParts = (branchOffice || '35-A, Thiyagi Nataraj St No 1, Ammapet Salem.\nAmmapet, Salem.')
+    const rawBranchParts = (branchOffice || '35 - A, Thiyagi Natesan St No 1\nAmmapet, Salem - 636 003.')
       .split(/\r?\n/)
       .map((s) => s.trim())
       .filter(Boolean);
 
     const branchLines: string[] = [];
-    if (rawBranchParts.length === 1 && rawBranchParts[0]!.includes(',')) {
-      branchLines.push('35-A, Thiyagi Nataraj St No 1, Ammapet Salem.', 'Ammapet, Salem.');
-    } else {
-      branchLines.push(...rawBranchParts.slice(0, 2));
+    if (rawBranchParts.length > 0) {
+      for (const p of rawBranchParts.slice(0, 2)) {
+        branchLines.push(...wrapText(regular, p, 8, rightW - 10));
+      }
     }
     if (branchLines.length === 0) {
-      branchLines.push('35-A, Thiyagi Nataraj St No 1, Ammapet Salem.', 'Ammapet, Salem.');
+      branchLines.push('35 - A, Thiyagi Natesan St No 1', 'Ammapet, Salem - 636 003.');
     }
 
     for (const line of branchLines.slice(0, 2)) {
@@ -397,7 +388,7 @@ export async function generateMmA4InvoicePDF(
       say -= 11;
     }
 
-    text(`FSSAI No: ${branchFssai}`, midX + 5, say, { size: 8, font: regular });
+    text(`FSSAI No : ${branchFssai}`, midX + 5, say, { size: 8, font: regular });
 
     // Horizontal line closing address band
     hline(bottomY, left, right);
@@ -436,7 +427,7 @@ export async function generateMmA4InvoicePDF(
       text(`Contact : ${customerPhone}`, left + 5, ay, { size: 7.5, font: regular });
       ay -= 9.5;
     }
-    text(`GST NO : ${buyerGstin || '—'}`, left + 5, ay, { size: 7.5, font: bold });
+    text(`GST IN : ${buyerGstin || '—'}`, left + 5, ay, { size: 7.5, font: bold });
     ay -= 9.5;
     text(`State Name : ${buyerState.name}, Code : ${buyerState.code}`, left + 5, ay, { size: 7.5, font: regular });
 
@@ -451,11 +442,12 @@ export async function generateMmA4InvoicePDF(
       text(line, left + 5, cay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
       cay -= 9.5;
     }
-    text(`GST NO : ${consigneeGstin || '—'}`, left + 5, cay, { size: 7.5, font: bold });
+    text(`GST IN : ${consigneeGstin || '—'}`, left + 5, cay, { size: 7.5, font: bold });
     cay -= 9.5;
     text(`State Name : ${consigneeState.name}, Code : ${consigneeState.code}`, left + 5, cay, { size: 7.5, font: regular });
     cay -= 9.5;
-    text(`Place of Supply : ${placeOfSupply}`, left + 5, cay, { size: 7.5, font: bold });
+    const posPos = Math.min(cay, bottomY + 9);
+    text(`Place of Supply : ${placeOfSupply}`, left + 5, posPos, { size: 8, font: bold });
 
     // ── Right Side: 7-Row Dispatch Grid (Each with explicit dividing lines) ──
     let ry = topY;
@@ -764,62 +756,57 @@ export async function generateMmA4InvoicePDF(
         sy -= WORDS_EOE_H;
         hline(sy, left, right);
 
-        // ── HSN/SAC Tax Summary Table ──
+        // ── Tax Summary Table (HSN/SAC column removed; Taxable Value expanded to the left) ──
         const isInter = bill.isInterState;
-        const hsnX = left;
-        const taxValX = left + 80;
-        const cgstX = left + 175;
-        const cgstAmtX = cgstX + 45;
-        const sgstX = cgstAmtX + 75;
-        const sgstAmtX = sgstX + 45;
-        const totTaxX = sgstAmtX + 75;
+        const cgstX = left + 125;
+        const cgstAmtX = cgstX + 48;
+        const sgstX = cgstX + 130;
+        const sgstAmtX = sgstX + 48;
+        const totTaxX = sgstX + 130;
 
         const hsnTopY = sy;
         const subHeaderY = sy - 9;
 
         if (isInter) {
-          const igstAmtX = cgstX + 60;
-          text('HSN/SAC', hsnX, sy - 12, { size: 7.5, font: bold, align: 'center', maxWidth: 80 });
-          text('Taxable Value', taxValX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 91 });
-          text('IGST', cgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 240 });
+          const igstAmtX = cgstX + 80;
+          text('Taxable Value', left, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 119 });
+          text('IGST', cgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: totTaxX - cgstX });
           hline(subHeaderY, cgstX, totTaxX);
-          text('Rate', cgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 60 });
-          text('Amount', igstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 176 });
-          text('Total Tax Amount', totTaxX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: right - totTaxX - 4 });
+          text('Rate', cgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 80 });
+          text('Amount', igstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 174 });
+          text('Total Tax Amount', totTaxX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 144 });
         } else {
-          text('HSN/SAC', hsnX, sy - 12, { size: 7.5, font: bold, align: 'center', maxWidth: 80 });
-          text('Taxable Value', taxValX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 91 });
-          text('CGST', cgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 120 });
-          text('SGST/UTGST', sgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 120 });
+          text('Taxable Value', left, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 119 });
+          text('CGST', cgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 130 });
+          text('SGST/UTGST', sgstX, sy - 7, { size: 7.5, font: bold, align: 'center', maxWidth: 130 });
           hline(subHeaderY, cgstX, totTaxX);
-          text('Rate', cgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 45 });
-          text('Amount', cgstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 71 });
-          text('Rate', sgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 45 });
-          text('Amount', sgstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 71 });
-          text('Total Tax Amount', totTaxX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: right - totTaxX - 4 });
+          text('Rate', cgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 48 });
+          text('Amount', cgstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 76 });
+          text('Rate', sgstX, sy - 16, { size: 6.5, font: bold, align: 'center', maxWidth: 48 });
+          text('Amount', sgstAmtX, sy - 16, { size: 6.5, font: bold, align: 'right', maxWidth: 76 });
+          text('Total Tax Amount', totTaxX, sy - 12, { size: 7.5, font: bold, align: 'right', maxWidth: 144 });
         }
 
         sy -= 20;
         hline(sy, left, right);
 
         for (const g of hsnGroups) {
-          text(g.hsnSac || '210690', hsnX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 80 });
-          text(formatAmt2(g.taxableValue), taxValX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 91 });
+          text(formatAmt2(g.taxableValue), left, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 119 });
           if (isInter) {
-            const igstAmtX = cgstX + 60;
-            text(`${g.igstRate}%`, cgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 60 });
-            text(formatAmt2(g.igstAmount), igstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 176 });
-            text(formatAmt2(g.igstAmount), totTaxX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: right - totTaxX - 4 });
+            const igstAmtX = cgstX + 80;
+            text(`${g.igstRate}%`, cgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 80 });
+            text(formatAmt2(g.igstAmount), igstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 174 });
+            text(formatAmt2(g.igstAmount), totTaxX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 144 });
           } else {
-            text(`${g.cgstRate}%`, cgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 45 });
-            text(formatAmt2(g.cgstAmount), cgstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 71 });
-            text(`${g.sgstRate}%`, sgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 45 });
-            text(formatAmt2(g.sgstAmount), sgstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 71 });
+            text(`${g.cgstRate}%`, cgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 48 });
+            text(formatAmt2(g.cgstAmount), cgstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 76 });
+            text(`${g.sgstRate}%`, sgstX, sy - 9.5, { size: 7.5, font: regular, align: 'center', maxWidth: 48 });
+            text(formatAmt2(g.sgstAmount), sgstAmtX, sy - 9.5, { size: 7.5, font: regular, align: 'right', maxWidth: 76 });
             text(formatAmt2(g.cgstAmount + g.sgstAmount), totTaxX, sy - 9.5, {
               size: 7.5,
               font: regular,
               align: 'right',
-              maxWidth: right - totTaxX - 4,
+              maxWidth: 144,
             });
           }
           sy -= 13;
@@ -833,26 +820,25 @@ export async function generateMmA4InvoicePDF(
         const totalIgst = hsnGroups.reduce((s, g) => s + g.igstAmount, 0);
         const totalTax = totalCgst + totalSgst + totalIgst;
 
-        text('Total', hsnX, sy - 10, { size: 8, font: bold, align: 'center', maxWidth: 80 });
-        text(formatAmt2(totalTaxable), taxValX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 91 });
+        text('Total', left + 8, sy - 10, { size: 8, font: bold });
+        text(formatAmt2(totalTaxable), left, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 119 });
 
         if (isInter) {
-          const igstAmtX = cgstX + 60;
-          text(formatAmt2(totalIgst), igstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 176 });
-          text(formatAmt2(totalIgst), totTaxX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: right - totTaxX - 4 });
+          const igstAmtX = cgstX + 80;
+          text(formatAmt2(totalIgst), igstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 174 });
+          text(formatAmt2(totalIgst), totTaxX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 144 });
         } else {
-          text(formatAmt2(totalCgst), cgstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 71 });
-          text(formatAmt2(totalSgst), sgstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 71 });
-          text(formatAmt2(totalTax), totTaxX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: right - totTaxX - 4 });
+          text(formatAmt2(totalCgst), cgstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 76 });
+          text(formatAmt2(totalSgst), sgstAmtX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 76 });
+          text(formatAmt2(totalTax), totTaxX, sy - 10, { size: 8, font: bold, align: 'right', maxWidth: 144 });
         }
 
         sy -= 14;
         hline(sy, left, right);
 
-        vline(taxValX, sy, hsnTopY);
         vline(cgstX, sy, hsnTopY);
         if (isInter) {
-          const igstAmtX = cgstX + 60;
+          const igstAmtX = cgstX + 80;
           vline(igstAmtX, sy, subHeaderY);
         } else {
           vline(cgstAmtX, sy, subHeaderY);
