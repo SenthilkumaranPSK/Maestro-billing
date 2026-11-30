@@ -455,7 +455,8 @@ export async function generateMmA4InvoicePDF(
     cay -= 9.5;
     text(`State Name : ${consigneeState.name}, Code : ${consigneeState.code}`, left + 5, cay, { size: 7.5, font: regular });
     cay -= 9.5;
-    text(`Place of Supply : ${placeOfSupply}`, left + 5, cay, { size: 7.5, font: bold });
+    const posPos = Math.min(cay, bottomY + 9);
+    text(`Place of Supply : ${placeOfSupply}`, left + 5, posPos, { size: 8, font: bold });
 
     // ── Right Side: 7-Row Dispatch Grid (Each with explicit dividing lines) ──
     let ry = topY;
