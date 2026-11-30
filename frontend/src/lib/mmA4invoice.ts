@@ -281,24 +281,22 @@ export async function generateMmA4InvoicePDF(
 
   // ── 1. Top Brand Header (Brand Logo, TAX INVOICE & MORU MORU SNACKS) ───────
   const BRAND_HEADER_H = 76;
+  const MM_TO_PT = 72 / 25.4;
+  const HEADER_GAP_5MM = 5 * MM_TO_PT; // Exactly 0.5 cm / 5 mm = 14.1732 pt
 
   function drawBrandHeader(copyTitleText?: string): number {
     const headerTop = PAGE_H - 14; // Tight top margin (14pt)
+    const lineY = headerTop - BRAND_HEADER_H;
     const fssaiDisplay = fssaiNo || '22426581000542';
+    const bottomLineY = lineY + HEADER_GAP_5MM;
 
-    // 1. Left Side: Brand Logo & Sub-tagline (matching customer sent it.jpeg)
+    // 1. Left Side: Brand Logo (drawH=40 matches MORU font size) & Tagline
     if (logoImage) {
-      const maxLogoW = 125;
-      const maxLogoH = 52;
       const aspect = logoImage.width / logoImage.height;
-      let drawW = maxLogoW;
-      let drawH = drawW / aspect;
-      if (drawH > maxLogoH) {
-        drawH = maxLogoH;
-        drawW = drawH * aspect;
-      }
-      const logoX = left + 32;
-      const logoY = headerTop - 10 - drawH;
+      const drawH = 40;
+      const drawW = drawH * aspect;
+      const logoX = left + 30;
+      const logoY = bottomLineY + 9;
       page.drawImage(logoImage, {
         x: logoX,
         y: logoY,
@@ -307,28 +305,27 @@ export async function generateMmA4InvoicePDF(
       });
 
       // Tagline directly beneath the logo on the left
-      text('~ Fully Automated & 100 % Hygiene Products ~', logoX + drawW / 2, logoY - 8.5, {
+      text('~ Fully Automated & 100 % Hygiene Products ~', logoX + drawW / 2, bottomLineY, {
         size: 6.5,
         font: regular,
         align: 'center',
       });
     }
 
-    // 2. Center: "TAX INVOICE" (Vertically aligned matching customer sent it.jpeg)
+    // 2. Center: TAX INVOICE
     if (copyTitleText) {
-      text('TAX INVOICE', left, headerTop - 38, { size: 16, font: bold, align: 'center', maxWidth: contentW });
-      text(`( ${copyTitleText} )`, left, headerTop - 50, { size: 8, font: bold, align: 'center', maxWidth: contentW });
+      text('TAX INVOICE', left, bottomLineY + 12, { size: 16, font: bold, align: 'center', maxWidth: contentW });
+      text(`( ${copyTitleText} )`, left, bottomLineY, { size: 8, font: bold, align: 'center', maxWidth: contentW });
     } else {
-      text('TAX INVOICE', left, headerTop - 44, { size: 16, font: bold, align: 'center', maxWidth: contentW });
+      text('TAX INVOICE', left, bottomLineY + 6, { size: 16, font: bold, align: 'center', maxWidth: contentW });
     }
 
-    // 3. Right Side: MORU MORU SNACKS paragraph (Shifted right to 505pt, exactly matching customer sent it.jpeg)
-    const rightBlockCenter = 505;
-    text(brandName || 'MORU MORU SNACKS', rightBlockCenter, headerTop - 34, { size: 13.5, font: bold, align: 'center' });
-    text('The Mastero Food Products', rightBlockCenter, headerTop - 47, { size: 8, font: regular, align: 'center' });
-    text(`( FSSAI : ${fssaiDisplay} )`, rightBlockCenter, headerTop - 59, { size: 7.5, font: regular, align: 'center' });
+    // 3. Right Side: MORU MORU SNACKS branding
+    const rightBlockCenter = 492;
+    text(brandName || 'MORU MORU SNACKS', rightBlockCenter, bottomLineY + 22, { size: 13.5, font: bold, align: 'center' });
+    text('The Mastero Food Products', rightBlockCenter, bottomLineY + 11, { size: 8, font: regular, align: 'center' });
+    text(`( FSSAI : ${fssaiDisplay} )`, rightBlockCenter, bottomLineY, { size: 7.5, font: regular, align: 'center' });
 
-    const lineY = headerTop - BRAND_HEADER_H;
     // Divider line below header
     hline(lineY, left, right);
     return lineY;
