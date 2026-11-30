@@ -305,7 +305,7 @@ export const MM_DEFAULTS = {
   tagline: '- The Mastero Food Products',
   fssai_no: '22426581000542',
   address: '21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS\nAMMAPET\nSALEM-636 003.\nTAMILNADU',
-  branch_office: '35-A, Thiyagi Nataraj St No 1, Ammapet Salem.',
+  branch_office: '35 - A, Thiyagi Natesan St No 1\nAmmapet, Salem - 636 003.',
   branch_fssai: '22426582000581',
   gstin: '33BAKPM3311D1Z9',
   contact: '9698676151',

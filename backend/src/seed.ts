@@ -37,7 +37,7 @@ async function main() {
     { key: 'mm_tagline', value: '- Fully Automated 100% Hygiene Products. - The Mastero Food Products -', group: 'mm' },
     { key: 'mm_fssai_no', value: '22426581000542', group: 'mm' },
     { key: 'mm_address', value: '21, Pachapatty Krishna Nagar 8th cross\nAmmapet Salem - 636003.', group: 'mm' },
-    { key: 'mm_branch_office', value: '35-A, Thiyagi Nataraj St No 1\nAmmapet Salem.', group: 'mm' },
+    { key: 'mm_branch_office', value: '35 - A, Thiyagi Natesan St No 1\nAmmapet, Salem - 636 003.', group: 'mm' },
     { key: 'mm_branch_fssai', value: '22426582000581', group: 'mm' },
     { key: 'mm_gstin', value: '33BAKPM3311D1Z9', group: 'mm' },
     { key: 'mm_contact', value: '9698676151', group: 'mm' },

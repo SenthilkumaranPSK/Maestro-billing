@@ -170,7 +170,7 @@ export async function generateMmA4InvoicePDF(
   const tagline = mmSettings.mm_tagline || '- Fully Automated & 100% Hygiene Products';
   const fssaiNo = mmSettings.mm_fssai_no || MM_DEFAULTS.fssai_no;
   const companyAddress = mmSettings.mm_address || '# 21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS';
-  const branchOffice = mmSettings.mm_branch_office || '35-A, Thiyagi Nataraj St No 1, Ammapet Salem.\nAmmapet, Salem.';
+  const branchOffice = mmSettings.mm_branch_office || '35 - A, Thiyagi Natesan St No 1\nAmmapet, Salem - 636 003.';
   const branchFssai = mmSettings.mm_branch_fssai || '22426582000581';
   const companyGstin = mmSettings.mm_gstin || '33BAKPM3311D1Z9';
   const contactPhone = mmSettings.mm_contact || MM_DEFAULTS.contact;
@@ -377,19 +377,19 @@ export async function generateMmA4InvoicePDF(
     text('Sales Point :', midX + 5, say, { size: 8.5, font: bold });
     say -= 11.5;
 
-    const rawBranchParts = (branchOffice || '35-A, Thiyagi Nataraj St No 1, Ammapet Salem.\nAmmapet, Salem.')
+    const rawBranchParts = (branchOffice || '35 - A, Thiyagi Natesan St No 1\nAmmapet, Salem - 636 003.')
       .split(/\r?\n/)
       .map((s) => s.trim())
       .filter(Boolean);
 
     const branchLines: string[] = [];
-    if (rawBranchParts.length === 1 && rawBranchParts[0]!.includes(',')) {
-      branchLines.push('35-A, Thiyagi Nataraj St No 1, Ammapet Salem.', 'Ammapet, Salem.');
-    } else {
-      branchLines.push(...rawBranchParts.slice(0, 2));
+    if (rawBranchParts.length > 0) {
+      for (const p of rawBranchParts.slice(0, 2)) {
+        branchLines.push(...wrapText(regular, p, 8, rightW - 10));
+      }
     }
     if (branchLines.length === 0) {
-      branchLines.push('35-A, Thiyagi Nataraj St No 1, Ammapet Salem.', 'Ammapet, Salem.');
+      branchLines.push('35 - A, Thiyagi Natesan St No 1', 'Ammapet, Salem - 636 003.');
     }
 
     for (const line of branchLines.slice(0, 2)) {
