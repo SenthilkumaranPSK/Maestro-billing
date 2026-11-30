@@ -165,12 +165,12 @@ export async function generateMmA4InvoicePDF(
   const mmSettings = settings.mm || {};
 
   // Enterprise details from settings or defaults
-  const companyName = mmSettings.mm_company_name || 'SRI MEENAKSHI Enterprises';
+  const companyName = mmSettings.mm_company_name || 'SREE MEENAKSHI ENTERPRISES';
   const brandName = mmSettings.mm_brand_name || MM_DEFAULTS.brand_name;
   const tagline = mmSettings.mm_tagline || '- Fully Automated & 100% Hygiene Products';
   const fssaiNo = mmSettings.mm_fssai_no || MM_DEFAULTS.fssai_no;
-  const companyAddress = mmSettings.mm_address || '21, Pachepatty Krishna Nagar 8th Cross\nAmmapet, Salem - 636003';
-  const branchOffice = mmSettings.mm_branch_office || '35-A, Thiyagi Natesan St No 1\nAmmapet, Salem.';
+  const companyAddress = mmSettings.mm_address || '# 21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS';
+  const branchOffice = mmSettings.mm_branch_office || '35-A, Thiyagi Nataraj St No 1, Ammapet Salem.\nAmmapet, Salem.';
   const branchFssai = mmSettings.mm_branch_fssai || '22426582000581';
   const companyGstin = mmSettings.mm_gstin || '33BAKPM3311D1Z9';
   const contactPhone = mmSettings.mm_contact || MM_DEFAULTS.contact;
@@ -178,10 +178,10 @@ export async function generateMmA4InvoicePDF(
   const companyStateCode = mmSettings.mm_state_code || MM_DEFAULTS.state_code;
 
   // Bank details
-  const bankAccountName = mmSettings.mm_bank_account_name || companyName;
-  const bankName = mmSettings.mm_bank_name || 'City Union Bank';
-  const bankAccountNumber = mmSettings.mm_bank_account_number || '';
-  const bankBranch = mmSettings.mm_bank_branch || 'Ammapet';
+  const bankAccountName = mmSettings.mm_bank_account_name || 'Sree  Meenakshi  Enterprises';
+  const bankName = mmSettings.mm_bank_name || 'City Union Bank,  Fairlands, Salem';
+  const bankAccountNumber = mmSettings.mm_bank_account_number || 'C / A  --  510909010428898';
+  const bankBranch = mmSettings.mm_bank_branch || 'Fairlands, Salem';
   const bankIfsc = mmSettings.mm_bank_ifsc || 'CIUB0000188';
   const jurisdiction = mmSettings.mm_jurisdiction || MM_DEFAULTS.jurisdiction;
   const showDispatchGrid = mmSettings.mm_show_dispatch_grid !== 'false';
@@ -279,26 +279,17 @@ export async function generateMmA4InvoicePDF(
     page.drawText(str, { x: drawX, y: yPos, size, font, color });
   };
 
-  // ── 1. Top Brand Header (MORU MORU SNACKS & TAX INVOICE) ───────────────────
-  const BRAND_HEADER_H = 74;
+  // ── 1. Top Brand Header (Brand Logo, TAX INVOICE & MORU MORU SNACKS) ───────
+  const BRAND_HEADER_H = 76;
 
   function drawBrandHeader(copyTitleText?: string): number {
-    const headerTop = PAGE_H - 14; // Tight top margin (14pt) to eliminate excessive gap above the logo
-    const subX = right - 4;
+    const headerTop = PAGE_H - 14; // Tight top margin (14pt)
     const fssaiDisplay = fssaiNo || '22426581000542';
 
-    // Center: ONLY "TAX INVOICE"
-    text('TAX INVOICE', left, headerTop - 30, { size: 16, font: bold, align: 'center', maxWidth: contentW });
-    if (copyTitleText) {
-      text(`( ${copyTitleText} )`, left, headerTop - 45, { size: 8, font: bold, align: 'center', maxWidth: contentW });
-    }
-
-    let lineY: number;
-
-    // Full Right Side: Logo positioned directly at headerTop (no dead space above)
+    // 1. Left Side: Brand Logo & Sub-tagline (matching customer sent it.jpeg)
     if (logoImage) {
       const maxLogoW = 125;
-      const maxLogoH = 50;
+      const maxLogoH = 52;
       const aspect = logoImage.width / logoImage.height;
       let drawW = maxLogoW;
       let drawH = drawW / aspect;
@@ -306,8 +297,8 @@ export async function generateMmA4InvoicePDF(
         drawH = maxLogoH;
         drawW = drawH * aspect;
       }
-      const logoX = right - drawW - 4;
-      const logoY = headerTop - drawH; // Top of logo touches headerTop directly
+      const logoX = left + 32;
+      const logoY = headerTop - 10 - drawH;
       page.drawImage(logoImage, {
         x: logoX,
         y: logoY,
@@ -315,26 +306,36 @@ export async function generateMmA4InvoicePDF(
         height: drawH,
       });
 
-      // Text lines below the logo on the right side
-      text('- The Mastero Food Products', subX, logoY - 10, { size: 7.5, font: bold, align: 'right' });
-      text(`( FSSAI : ${fssaiDisplay} )`, subX, logoY - 20, { size: 7.5, font: bold, align: 'right' });
-
-      lineY = logoY - 24;
-    } else {
-      text(brandName, subX, headerTop - 14, { size: 14, font: bold, align: 'right' });
-      text('- The Mastero Food Products', subX, headerTop - 28, { size: 7.5, font: bold, align: 'right' });
-      text(`( FSSAI : ${fssaiDisplay} )`, subX, headerTop - 40, { size: 7.5, font: bold, align: 'right' });
-
-      lineY = headerTop - BRAND_HEADER_H;
+      // Tagline directly beneath the logo on the left
+      text('~ Fully Automated & 100 % Hygiene Products ~', logoX + drawW / 2, logoY - 8.5, {
+        size: 6.5,
+        font: regular,
+        align: 'center',
+      });
     }
 
+    // 2. Center: "TAX INVOICE" (Vertically aligned matching customer sent it.jpeg)
+    if (copyTitleText) {
+      text('TAX INVOICE', left, headerTop - 38, { size: 16, font: bold, align: 'center', maxWidth: contentW });
+      text(`( ${copyTitleText} )`, left, headerTop - 50, { size: 8, font: bold, align: 'center', maxWidth: contentW });
+    } else {
+      text('TAX INVOICE', left, headerTop - 44, { size: 16, font: bold, align: 'center', maxWidth: contentW });
+    }
+
+    // 3. Right Side: MORU MORU SNACKS paragraph (Shifted right to 505pt, exactly matching customer sent it.jpeg)
+    const rightBlockCenter = 505;
+    text(brandName || 'MORU MORU SNACKS', rightBlockCenter, headerTop - 34, { size: 13.5, font: bold, align: 'center' });
+    text('The Mastero Food Products', rightBlockCenter, headerTop - 47, { size: 8, font: regular, align: 'center' });
+    text(`( FSSAI: ${fssaiDisplay} )`, rightBlockCenter, headerTop - 59, { size: 7.5, font: regular, align: 'center' });
+
+    const lineY = headerTop - BRAND_HEADER_H;
     // Divider line below header
     hline(lineY, left, right);
     return lineY;
   }
 
   // ── 2. Top Address Band: Marketed By (Left) & Sales Point (Right) ──────────
-  const COMPANY_BAND_H = 88;
+  const COMPANY_BAND_H = 72;
 
   function drawCompanyBand(topY: number): number {
     const bottomY = topY - COMPANY_BAND_H;
@@ -342,52 +343,61 @@ export async function generateMmA4InvoicePDF(
     // Outer and vertical dividing lines
     vline(midX, bottomY, topY);
 
-    // Left: Marketed By (All details fully shown with wrap & spacing before ':')
-    let ay = topY - 12;
+    // Left: Marketed By (Exact layout matching customer requirement)
+    let ay = topY - 11;
     text('Marketed By :', left + 5, ay, { size: 8.5, font: bold });
+    ay -= 11.5;
+    text(companyName.toUpperCase(), left + 5, ay, { size: 8.5, font: bold, maxWidth: leftW - 10 });
     ay -= 11;
-    text(companyName, left + 5, ay, { size: 8.5, font: bold, maxWidth: leftW - 10 });
-    ay -= 10.5;
 
-    // Wrap address lines so none are truncated or hidden
-    const rawAddr = companyAddress.replace(/\r/g, '').replace(/\n+/g, ', ').trim();
-    const addrLines = wrapText(regular, rawAddr, 7.5, leftW - 10);
+    const rawParts = (companyAddress || '# 21-PACHAPATTI\nKRISHNA NAGAR 8th CROSS')
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const addrLines: string[] = [];
+    if (rawParts.length > 0) {
+      for (const p of rawParts.slice(0, 2)) {
+        addrLines.push(...wrapText(regular, p, 8, leftW - 10));
+      }
+    }
     if (addrLines.length === 0) {
-      addrLines.push('21, Pachepatty Krishna Nagar 8th Cross', 'Ammapet, Salem - 636003');
-    }
-    for (const line of addrLines.slice(0, 3)) {
-      text(line, left + 5, ay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
-      ay -= 9.5;
+      addrLines.push('# 21-PACHAPATTI', 'KRISHNA NAGAR 8th CROSS');
     }
 
-    text(`GST NO : ${companyGstin}`, left + 5, ay, { size: 7.5, font: regular });
-    ay -= 9.5;
-
-    text(`State Name : ${companyStateName}, Code : ${companyStateCode}`, left + 5, ay, { size: 7.5, font: regular });
-    ay -= 9.5;
-
-    if (contactPhone && contactPhone !== '9698676151') {
-      text(`Contact : ${contactPhone}`, left + 5, ay, { size: 7.5, font: regular });
-      ay -= 9.5;
+    for (const line of addrLines.slice(0, 2)) {
+      text(line, left + 5, ay, { size: 8, font: regular, maxWidth: leftW - 10 });
+      ay -= 11;
     }
 
-    // Right: Sales Point (With spacing before ':')
-    let say = topY - 12;
+    text(`GST NO: ${companyGstin}`, left + 5, ay, { size: 8, font: regular });
+
+    // Right: Sales Point (Exact layout matching customer requirement)
+    let say = topY - 11;
     text('Sales Point :', midX + 5, say, { size: 8.5, font: bold });
-    say -= 11;
+    say -= 11.5;
 
-    const rawBranch = branchOffice.replace(/\r/g, '').replace(/\n+/g, ', ').trim();
-    const branchLines = wrapText(regular, rawBranch, 7.5, rightW - 10);
+    const rawBranchParts = (branchOffice || '35-A, Thiyagi Nataraj St No 1, Ammapet Salem.\nAmmapet, Salem.')
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const branchLines: string[] = [];
+    if (rawBranchParts.length === 1 && rawBranchParts[0]!.includes(',')) {
+      branchLines.push('35-A, Thiyagi Nataraj St No 1, Ammapet Salem.', 'Ammapet, Salem.');
+    } else {
+      branchLines.push(...rawBranchParts.slice(0, 2));
+    }
     if (branchLines.length === 0) {
-      branchLines.push('35-A, Thiyagi Natesan St No 1, Ammapet, Salem.');
-    }
-    for (const line of branchLines.slice(0, 3)) {
-      text(line, midX + 5, say, { size: 7.5, font: regular, maxWidth: rightW - 10 });
-      say -= 9.5;
+      branchLines.push('35-A, Thiyagi Nataraj St No 1, Ammapet Salem.', 'Ammapet, Salem.');
     }
 
-    text(`FSSAI NO : ${branchFssai}`, midX + 5, say, { size: 7.5, font: regular });
-    say -= 9.5;
+    for (const line of branchLines.slice(0, 2)) {
+      text(line, midX + 5, say, { size: 8, font: regular, maxWidth: rightW - 10 });
+      say -= 11;
+    }
+
+    text(`FSSAI No: ${branchFssai}`, midX + 5, say, { size: 8, font: regular });
 
     // Horizontal line closing address band
     hline(bottomY, left, right);
@@ -395,7 +405,8 @@ export async function generateMmA4InvoicePDF(
   }
 
   // ── 3. Middle Section: Buyer/Consignee (Left) & 7 Dispatch Rows (Right) ────
-  const MIDDLE_GRID_H = 182; // y = 651.89 to 469.89
+  const ROW_H = 22;
+  const MIDDLE_GRID_H = ROW_H * 7; // = 154 pt (tight, eliminating unwanted dead space)
 
   function drawPartiesAndDispatchGrid(topY: number): number {
     const bottomY = topY - MIDDLE_GRID_H;
@@ -403,135 +414,131 @@ export async function generateMmA4InvoicePDF(
     // Vertical line dividing Left (Buyer/Consignee) and Right (Dispatch Grid)
     vline(midX, bottomY, topY);
 
-    // ── Left Side: Buyer (Top) & Consignee (Bottom) ──
-    const buyerH = 76;
+    // ── Left Side: Buyer (Top) & Consignee (Bottom) ── (Equal height boxes)
+    const buyerH = MIDDLE_GRID_H / 2; // = 77 pt each
     const buyerBottom = topY - buyerH;
     hline(buyerBottom, left, midX);
 
     // Top: Buyer :
-    let ay = topY - 14;
-    text('Buyer :', left + 5, ay, { size: 9, font: bold });
-    ay -= 11;
+    let ay = topY - 10;
+    text('Buyer :', left + 5, ay, { size: 8.5, font: bold });
+    ay -= 10;
     text(buyerName, left + 5, ay, { size: 8.5, font: bold, maxWidth: leftW - 10 });
-    ay -= 10.5;
+    ay -= 9.5;
     const buyerAddrLines = buyerAddress ? wrapText(regular, buyerAddress.replace(/\n/g, ', '), 7.5, leftW - 10) : [];
     const customerPhone = bill.mmCustomer?.phone || bill.customer?.phone || '';
     const hasPhone = customerPhone && customerPhone !== '0000000000';
     for (const line of buyerAddrLines.slice(0, 2)) {
       text(line, left + 5, ay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
-      ay -= 10;
+      ay -= 9.5;
     }
     if (hasPhone) {
       text(`Contact : ${customerPhone}`, left + 5, ay, { size: 7.5, font: regular });
-      ay -= 10;
+      ay -= 9.5;
     }
-    text(`GST NO : ${buyerGstin || '—'}`, left + 5, ay, { size: 7.5, font: regular });
-    ay -= 10;
+    text(`GST NO : ${buyerGstin || '—'}`, left + 5, ay, { size: 7.5, font: bold });
+    ay -= 9.5;
     text(`State Name : ${buyerState.name}, Code : ${buyerState.code}`, left + 5, ay, { size: 7.5, font: regular });
 
     // Bottom: Consignee :
-    let cay = buyerBottom - 14;
-    text('Consignee :', left + 5, cay, { size: 9, font: bold });
-    cay -= 11;
+    let cay = buyerBottom - 10;
+    text('Consignee :', left + 5, cay, { size: 8.5, font: bold });
+    cay -= 10;
     text(consigneeName, left + 5, cay, { size: 8.5, font: bold, maxWidth: leftW - 10 });
-    cay -= 10.5;
+    cay -= 9.5;
     const consigneeAddrLines = consigneeAddress ? wrapText(regular, consigneeAddress.replace(/\n/g, ', '), 7.5, leftW - 10) : [];
     for (const line of consigneeAddrLines.slice(0, 2)) {
       text(line, left + 5, cay, { size: 7.5, font: regular, maxWidth: leftW - 10 });
-      cay -= 10;
+      cay -= 9.5;
     }
-    text(`GST NO : ${consigneeGstin || '—'}`, left + 5, cay, { size: 7.5, font: regular });
-    cay -= 10;
+    text(`GST NO : ${consigneeGstin || '—'}`, left + 5, cay, { size: 7.5, font: bold });
+    cay -= 9.5;
     text(`State Name : ${consigneeState.name}, Code : ${consigneeState.code}`, left + 5, cay, { size: 7.5, font: regular });
-    cay -= 10;
-    text(`Place of Supply : ${placeOfSupply}`, left + 5, cay, { size: 7.5, font: regular });
+    cay -= 9.5;
+    text(`Place of Supply : ${placeOfSupply}`, left + 5, cay, { size: 7.5, font: bold });
 
     // ── Right Side: 7-Row Dispatch Grid (Each with explicit dividing lines) ──
-    const ROW_H = 26;
     let ry = topY;
 
     // Vertical line between Col 1 & Col 2 across ALL 7 ROWS!
     vline(col2X, bottomY, topY);
 
-    // Row 1: Bill No. | Date :
-    text('Bill No.', midX + 4, ry - 11, { size: 8, font: regular });
-    text(bill.billNumber, midX + 4, ry - 21, { size: 8, font: bold, maxWidth: 120 });
-    text('Date :', col2X + 4, ry - 11, { size: 8, font: regular });
-    text(formatTallyDate(bill.billDate), col2X + 4, ry - 21, { size: 8, font: bold, maxWidth: 110 });
+    // Row 1: Bill No. : | Date :
+    text('Bill No. :', midX + 4, ry - 8.5, { size: 7.5, font: regular });
+    text(bill.billNumber, midX + 4, ry - 17.5, { size: 8, font: bold, maxWidth: 120 });
+    text('Date :', col2X + 4, ry - 8.5, { size: 7.5, font: regular });
+    text(formatTallyDate(bill.billDate), col2X + 4, ry - 17.5, { size: 8, font: bold, maxWidth: 110 });
     ry -= ROW_H;
     hline(ry, midX, right);
 
-    // Row 2: Delivery Note | Mode/Terms of Payment
-    text('Delivery Note', midX + 4, ry - 11, { size: 8, font: regular });
+    // Row 2: Delivery Note : | Mode/Terms of Payment :
+    text('Delivery Note :', midX + 4, ry - 8.5, { size: 7.5, font: regular });
     if (bill.deliveryNote) {
-      text(bill.deliveryNote, midX + 4, ry - 21, { size: 7.5, font: regular, maxWidth: 120 });
+      text(bill.deliveryNote, midX + 4, ry - 17.5, { size: 7.5, font: bold, maxWidth: 120 });
     }
-    text('Mode/Terms of Payment', col2X + 4, ry - 11, { size: 8, font: regular });
+    text('Mode/Terms of Payment :', col2X + 4, ry - 8.5, { size: 7.5, font: regular });
     const paymentDisplay = bill.termsOfPayment || bill.paymentMode || '';
     if (paymentDisplay) {
-      text(paymentDisplay, col2X + 4, ry - 21, { size: 7.5, font: regular, maxWidth: 110 });
+      text(paymentDisplay, col2X + 4, ry - 17.5, { size: 7.5, font: bold, maxWidth: 110 });
     }
     ry -= ROW_H;
     hline(ry, midX, right);
 
-    // Row 3: Buyer's Order No. | Date :
-    text("Buyer's Order No.", midX + 4, ry - 11, { size: 8, font: regular });
+    // Row 3: Buyer's Order No. : | Date :
+    text("Buyer's Order No. :", midX + 4, ry - 8.5, { size: 7.5, font: regular });
     if (bill.buyersOrderNo) {
-      text(bill.buyersOrderNo, midX + 4, ry - 21, { size: 7.5, font: regular, maxWidth: 120 });
+      text(bill.buyersOrderNo, midX + 4, ry - 17.5, { size: 7.5, font: bold, maxWidth: 120 });
     }
-    text('Date :', col2X + 4, ry - 11, { size: 8, font: regular });
+    text('Date :', col2X + 4, ry - 8.5, { size: 7.5, font: regular });
     if (bill.buyersOrderDate) {
-      text(formatTallyDate(bill.buyersOrderDate), col2X + 4, ry - 21, { size: 7.5, font: regular, maxWidth: 110 });
+      text(formatTallyDate(bill.buyersOrderDate), col2X + 4, ry - 17.5, { size: 7.5, font: bold, maxWidth: 110 });
     }
     ry -= ROW_H;
     hline(ry, midX, right);
 
-    // Row 4: Dispatch Doc No. | Date :
-    text('Dispatch Doc No.', midX + 4, ry - 11, { size: 8, font: regular });
+    // Row 4: Dispatch Doc No. : | Date :
+    text('Dispatch Doc No. :', midX + 4, ry - 8.5, { size: 7.5, font: regular });
     const dispatchDocDisplay = bill.dispatchDocNo || (bill.ewayBillNo ? `EWAY : ${bill.ewayBillNo}` : '');
     if (dispatchDocDisplay) {
-      text(dispatchDocDisplay, midX + 4, ry - 21, { size: 7.5, font: regular, maxWidth: 120 });
+      text(dispatchDocDisplay, midX + 4, ry - 17.5, { size: 7.5, font: bold, maxWidth: 120 });
     }
-    text('Date :', col2X + 4, ry - 11, { size: 8, font: regular });
+    text('Date :', col2X + 4, ry - 8.5, { size: 7.5, font: regular });
     if (bill.deliveryNoteDate) {
-      text(formatTallyDate(bill.deliveryNoteDate), col2X + 4, ry - 21, { size: 7.5, font: regular, maxWidth: 110 });
+      text(formatTallyDate(bill.deliveryNoteDate), col2X + 4, ry - 17.5, { size: 7.5, font: bold, maxWidth: 110 });
     }
     ry -= ROW_H;
     hline(ry, midX, right);
 
-    // Row 5: Despatched through (Label on Left, Value on Right)
-    text('Despatched through', midX + 4, ry - 15, { size: 8, font: regular });
+    // Row 5: Despatched through : (Label on Left, Value on Right)
+    text('Despatched through :', midX + 4, ry - 13.5, { size: 7.5, font: regular });
     const dispatchDetails = [bill.despatchedThrough, bill.vehicleNo].filter(Boolean);
     if (dispatchDetails.length === 1) {
-      text(dispatchDetails[0]!, col2X + 4, ry - 15, { size: 7.5, font: regular, maxWidth: 120 });
+      text(dispatchDetails[0]!, col2X + 4, ry - 13.5, { size: 7.5, font: bold, maxWidth: 120 });
     } else if (dispatchDetails.length > 1) {
-      text(dispatchDetails[0]!, col2X + 4, ry - 11, { size: 7.5, font: regular, maxWidth: 120 });
-      text(dispatchDetails[1]!, col2X + 4, ry - 21, { size: 7.5, font: regular, maxWidth: 120 });
+      text(dispatchDetails[0]!, col2X + 4, ry - 8.5, { size: 7.5, font: bold, maxWidth: 120 });
+      text(dispatchDetails[1]!, col2X + 4, ry - 17.5, { size: 7.5, font: bold, maxWidth: 120 });
     }
     ry -= ROW_H;
     hline(ry, midX, right);
 
-    // Row 6: Destination (Label on Left, Value on Right)
-    text('Destination', midX + 4, ry - 15, { size: 8, font: regular });
+    // Row 6: Destination : (Label on Left, Value on Right)
+    text('Destination :', midX + 4, ry - 13.5, { size: 7.5, font: regular });
     if (bill.destination) {
-      text(bill.destination, col2X + 4, ry - 15, { size: 7.5, font: regular, maxWidth: 120 });
+      text(bill.destination, col2X + 4, ry - 13.5, { size: 7.5, font: bold, maxWidth: 120 });
     }
     ry -= ROW_H;
     hline(ry, midX, right);
 
-    // Row 7: Terms of delivery (Label on Left, Value on Right)
-    text('Terms of delivery', midX + 4, ry - 15, { size: 8, font: regular });
+    // Row 7: Terms of delivery : (Label on Left, Value on Right)
+    text('Terms of delivery :', midX + 4, ry - 13.5, { size: 7.5, font: regular });
     const termsDisplay = bill.termsOfDelivery || bill.notes || '';
     if (termsDisplay) {
       const termsLines = wrapText(regular, termsDisplay, 7.5, 120);
       if (termsLines.length <= 1) {
-        text(termsLines[0] || termsDisplay, col2X + 4, ry - 15, { size: 7.5, font: regular, maxWidth: 120 });
+        text(termsLines[0] || termsDisplay, col2X + 4, ry - 13.5, { size: 7.5, font: bold, maxWidth: 120 });
       } else {
-        let ty = ry - 11;
-        for (const line of termsLines.slice(0, 2)) {
-          text(line, col2X + 4, ty, { size: 7.5, font: regular, maxWidth: 120 });
-          ty -= 10;
-        }
+        text(termsLines[0]!, col2X + 4, ry - 8.5, { size: 7.5, font: bold, maxWidth: 120 });
+        text(termsLines[1]!, col2X + 4, ry - 17.5, { size: 7.5, font: bold, maxWidth: 120 });
       }
     }
     ry -= ROW_H;
@@ -580,7 +587,7 @@ export async function generateMmA4InvoicePDF(
   const WORDS_EOE_H = 24;
   const HSN_TABLE_H = 18 + hsnGroups.length * 13 + 14 + 16 + 2;
   const LEDGER_DUE_H = options.previousDueP && options.previousDueP > 0 ? 14 : 0;
-  const BANK_SIG_H = 75;
+  const BANK_SIG_H = 78;
   const SUMMARY_BLOCK_H = TOTAL_ROW_H + WORDS_EOE_H + HSN_TABLE_H + LEDGER_DUE_H + BANK_SIG_H;
 
   const bottomLimit = MARGIN + 18;
@@ -687,23 +694,32 @@ export async function generateMmA4InvoicePDF(
       const totalRowBottom = tableBottom - TOTAL_ROW_H;
 
       // Render Output CGST / SGST rows pinned at the bottom area of the items table (immediately above Total)
-      // Note: Tax rate is explicitly in the description (e.g. OUTPUT CGST 2.5%) and no 2.5 is rendered below Rate per kg.
       if (isLast && bill.gstAmount > 0) {
+        const taxRateX = cols[1].x + 76; // Fixed X position so the front tax rate (e.g. 2.5%) aligns in a straight vertical column
+
         if (bill.isInterState) {
           const rateStr = fullRate !== undefined ? `${fullRate}%` : `${hsnGroups[0]?.igstRate ?? 0}%`;
+          const rateVal = fullRate !== undefined ? String(fullRate) : String(hsnGroups[0]?.igstRate ?? 0);
           const igstY = tableBottom + 4;
-          text(`OUTPUT IGST ${rateStr}`, cols[1].x + 20, igstY, { size: 8, font: regular });
+          text('OUTPUT IGST', cols[1].x + 18, igstY, { size: 8, font: regular });
+          text(rateStr, taxRateX, igstY, { size: 8, font: regular });
+          text(rateVal, cols[4].x, igstY, { size: 8, font: regular, align: 'right', maxWidth: cols[4].w - 4 });
           text(formatAmt2(bill.gstAmount), cols[5].x, igstY, { size: 8, font: regular, align: 'right', maxWidth: cols[5].w - 4 });
         } else {
           const { cgstP, sgstP } = splitTaxP(bill.gstAmount, false);
           const rateStr = halfRate !== undefined ? `${halfRate}%` : `${hsnGroups[0]?.cgstRate ?? 0}%`;
+          const rateVal = halfRate !== undefined ? String(halfRate) : String(hsnGroups[0]?.cgstRate ?? 0);
 
           const cgstY = tableBottom + 17;
-          text(`OUTPUT CGST ${rateStr}`, cols[1].x + 20, cgstY, { size: 8, font: regular });
+          text('OUTPUT CGST', cols[1].x + 18, cgstY, { size: 8, font: regular });
+          text(rateStr, taxRateX, cgstY, { size: 8, font: regular });
+          text(rateVal, cols[4].x, cgstY, { size: 8, font: regular, align: 'right', maxWidth: cols[4].w - 4 });
           text(formatAmt2(cgstP), cols[5].x, cgstY, { size: 8, font: regular, align: 'right', maxWidth: cols[5].w - 4 });
 
           const sgstY = tableBottom + 4;
-          text(`OUTPUT SGST ${rateStr}`, cols[1].x + 20, sgstY, { size: 8, font: regular });
+          text('OUTPUT SGST', cols[1].x + 18, sgstY, { size: 8, font: regular });
+          text(rateStr, taxRateX, sgstY, { size: 8, font: regular });
+          text(rateVal, cols[4].x, sgstY, { size: 8, font: regular, align: 'right', maxWidth: cols[4].w - 4 });
           text(formatAmt2(sgstP), cols[5].x, sgstY, { size: 8, font: regular, align: 'right', maxWidth: cols[5].w - 4 });
         }
       }
@@ -866,15 +882,27 @@ export async function generateMmA4InvoicePDF(
         const bankTopY = sy;
         vline(midX, bottomLimit, bankTopY);
 
-        // Left Half: Bank Details (Matching New sample.pdf exact format with spacing before ':')
-        let bky = bankTopY - 10;
-        text(`Bank : ${bankName}`, left + 6, bky, { size: 8, font: regular });
-        bky -= 12;
-        text(`A/C No : ${bankAccountNumber || ''}`, left + 6, bky, { size: 8, font: regular });
-        bky -= 12;
-        text(`IFSC No : ${bankIfsc}`, left + 6, bky, { size: 8, font: regular });
+        // Left Half: Bank Details (Exact order & aligned colons matching customer sent it.jpeg)
+        const bankRows: [string, string][] = [
+          ['Name', bankAccountName || 'Sree  Meenakshi  Enterprises'],
+          ['A/C No', bankAccountNumber || 'C / A  --  510909010428898'],
+          ['Bank Name', bankName || 'City Union Bank,  Fairlands, Salem'],
+          ['IFSC Code', bankIfsc || 'CIUB0000188'],
+        ];
 
-        const declTopY = bankTopY - 44;
+        let bky = bankTopY - 9;
+        const bLabelX = left + 6;
+        const bColonX = left + 52;
+        const bValueX = left + 59;
+
+        for (const [label, val] of bankRows) {
+          text(label, bLabelX, bky, { size: 7.5, font: bold });
+          text(':', bColonX, bky, { size: 7.5, font: bold });
+          text(val, bValueX, bky, { size: 7.5, font: bold, maxWidth: midX - bValueX - 6 });
+          bky -= 10.5;
+        }
+
+        const declTopY = bankTopY - 46;
         hline(declTopY, left, midX);
         text('Declaration', left + 6, declTopY - 8, { size: 7, font: bold });
         text('We declare that this invoice shows the actual price of the goods', left + 6, declTopY - 17, { size: 6.5, font: regular });
